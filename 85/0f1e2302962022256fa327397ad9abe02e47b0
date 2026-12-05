@@ -1,0 +1,33 @@
+.claude/CLAUDE.md
+  s_7f087eaf97aef9::t_1a115ddd1fcda0 42,135
+  s_7f087eaf97aef9::t_f545aec9d25369 71,82
+src/services/github.js
+  s_7f087eaf97aef9::t_fb9670a93f0aeb 243-244,262
+src/services/storage.js
+  s_7f087eaf97aef9::t_1f97a13ddbb5c4 214-219
+src/services/local-formatter.js
+  s_7f087eaf97aef9::t_1f97a13ddbb5c4 196-207,220
+src/services/__tests__/storage.test.js
+  s_7f087eaf97aef9::t_e5d6b235db08c1 124-141
+src/services/__tests__/local-formatter.test.js
+  s_7f087eaf97aef9::t_e5d6b235db08c1 288,293-295
+src/background/worker.js
+  s_7f087eaf97aef9::t_fb9670a93f0aeb 540,570
+  s_7f087eaf97aef9::t_1f97a13ddbb5c4 1,4,162-163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "850f1e2302962022256fa327397ad9abe02e47b0",
+  "prompts": {},
+  "sessions": {
+    "s_7f087eaf97aef9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bbacfcb5-8b13-44d3-8fcf-7ea7678e7870",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Huy Nguyen Nhat <huyntp1103@gmail.com>"
+    }
+  }
+}
