@@ -52,9 +52,6 @@ DONE YESTERDAY
 • [Others] — https://everfit.atlassian.net/browse/MP-9665|MP-9665
     ◦ [Meeting / onboarding / support / monitoring] - \`[time]\`
 
-PROGRESS CHANGED  (only when an epic % moved)
-• [Feature / Epic name] — [Jira link]|[KEY]: X% → Y%
-
 PLAN FOR TODAY
 • [Feature / Epic name]
     ◦ [Jira link]|[KEY] — [what you will do] - Est \`[time]\`
@@ -214,7 +211,12 @@ export class StorageService {
 
   static async getTemplates() {
     const result = await chrome.storage.sync.get('templates');
-    const stored = result.templates;
+    const stored = result.templates?.map((t) =>
+      // Earlier Marketplace template had a PROGRESS CHANGED section; refresh it.
+      t.id === MARKETPLACE_TEMPLATE_ID && /PROGRESS CHANGED/.test(t.format || '')
+        ? { ...t, format: MARKETPLACE_FORMAT }
+        : t
+    );
     if (!stored) return DEFAULT_TEMPLATES;
     // Built-in templates added after the user first saved their list (e.g.
     // Backend Marketplace) are appended so existing installs pick them up.

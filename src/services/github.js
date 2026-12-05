@@ -240,8 +240,8 @@ export class GitHubService {
   }
 
   /**
-   * Check if a Jira ticket already has a `[Tool]`-prefixed worklog on
-   * targetDate.
+   * Check if the user already has a worklog on this Jira ticket for
+   * targetDate (legacy `[Tool]`-prefixed or not — GitHub Sync no longer adds a prefix).
    *
    * @param {string} domain
    * @param {string} issueKey
@@ -259,8 +259,7 @@ export class GitHubService {
     return (data.worklogs || []).some(
       (l) =>
         l.author.accountId === myAccountId &&
-        l.started.startsWith(targetDate) &&
-        (l.comment?.content?.[0]?.content?.[0]?.text || '').includes('[Tool]')
+        l.started.startsWith(targetDate)
     );
   }
 }

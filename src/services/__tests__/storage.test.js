@@ -121,3 +121,21 @@ describe('StorageService.getTemplates', () => {
     expect(t.map((x) => x.id)).toEqual(['default-backend-core', MARKETPLACE_TEMPLATE_ID]);
   });
 });
+
+describe('Marketplace template', () => {
+  it('has no PROGRESS CHANGED section', async () => {
+    globalThis.chrome = { storage: { sync: { get: vi.fn().mockResolvedValue({}) } } };
+    const t = (await StorageService.getTemplates()).find((x) => x.id === MARKETPLACE_TEMPLATE_ID);
+    expect(t.format).toContain('DONE YESTERDAY');
+    expect(t.format).toContain('PLAN FOR TODAY');
+    expect(t.format).not.toContain('PROGRESS CHANGED');
+  });
+
+  it('refreshes a previously saved copy that still has PROGRESS CHANGED, keeping its default flag', async () => {
+    const old = { id: MARKETPLACE_TEMPLATE_ID, name: 'Backend Marketplace', format: 'x\nPROGRESS CHANGED\ny', isDefault: true };
+    globalThis.chrome = { storage: { sync: { get: vi.fn().mockResolvedValue({ templates: [old] }) } } };
+    const t = (await StorageService.getTemplates()).find((x) => x.id === MARKETPLACE_TEMPLATE_ID);
+    expect(t.format).not.toContain('PROGRESS CHANGED');
+    expect(t.isDefault).toBe(true);
+  });
+});

@@ -1,7 +1,7 @@
-import { StorageService, buildInstruction } from '../services/storage.js';
+import { StorageService, buildInstruction, MARKETPLACE_TEMPLATE_ID } from '../services/storage.js';
 import { JiraService } from '../services/jira.js';
 import { GeminiService } from '../services/gemini.js';
-import { LocalFormatter } from '../services/local-formatter.js';
+import { LocalFormatter, mergeProgressIntoDone } from '../services/local-formatter.js';
 import { ReportEngine } from '../services/report-engine.js';
 import { GitHubService } from '../services/github.js';
 import { DateHelper } from '../utils/date.js';
@@ -159,7 +159,8 @@ export async function handleGenerateReport({ date, templateId }) {
     hoursPerPoint: settings.hoursPerPoint,
     projectKey: getProduct(settings.product).projectKey,
   });
-  const report = await engine.generate();
+  let report = await engine.generate();
+  if (template.id === MARKETPLACE_TEMPLATE_ID) report = mergeProgressIntoDone(report);
   console.log('[BG] Report data:', JSON.stringify(report).substring(0, 200));
 
   // Step 3: Format — either Gemini AI or the deterministic LocalFormatter,
@@ -536,7 +537,7 @@ export async function handleGitHubSyncPreview({ date }) {
   );
   const droppedAsSynced = keys.filter((_, i) => syncedFlags[i]);
   if (droppedAsSynced.length) {
-    console.log('[BG][gh-sync] dropped (already synced with tool prefix):', droppedAsSynced);
+    console.log('[BG][gh-sync] dropped (already has a worklog on this date):', droppedAsSynced);
   }
 
   const unsyncedKeys = keys.filter((_, i) => !syncedFlags[i]);
@@ -566,7 +567,7 @@ async function handleGitHubSyncConfirm({ worklogs, date }) {
 
   await Promise.all(
     worklogs.map(({ key, seconds, description }) =>
-      JiraService.createWorklog(domain, key, { timeSpentSeconds: seconds, targetDate, description, addToolPrefix: true })
+      JiraService.createWorklog(domain, key, { timeSpentSeconds: seconds, targetDate, description })
     )
   );
 

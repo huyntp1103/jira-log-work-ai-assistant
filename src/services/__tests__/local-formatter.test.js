@@ -285,13 +285,14 @@ describe('LocalFormatter.formatReport — Backend Marketplace layout', () => {
     ],
   };
 
-  it('renders header, Done (with Others group), Progress, Plan and footer', () => {
+  it('renders header, Done (incl. progress-changed tasks, Others group), Plan and footer', () => {
     const out = LocalFormatter.formatReport(report, ctx);
     expect(out).toContain('DAILY REPORT — 18 May 2026\nName: Huy\nPlatform: BE\n`I\'ve already logged the time in Jira.`');
     expect(out).toContain('• Feature A\n    ◦ https://everfit.atlassian.net/browse/MP-1|MP-1 — Implemented endpoint - `1h 30m` - In Review');
     expect(out).toContain('• Others — https://everfit.atlassian.net/browse/MP-9665|MP-9665\n    ◦ Standup - `30m`');
-    expect(out).toContain('• Feature A — https://everfit.atlassian.net/browse/MP-1|MP-1: 30% → 60%');
-    expect(out).not.toContain('MP-3');
+    expect(out).not.toContain('PROGRESS CHANGED');
+    // Progress-changed tasks are folded into Done Yesterday instead of being dropped.
+    expect(out).toContain('• Feature B\n    ◦ https://everfit.atlassian.net/browse/MP-3|MP-3 — No pct');
     // 2 SP * 50% remaining * 4h = 4h
     expect(out).toContain('◦ https://everfit.atlassian.net/browse/MP-2|MP-2 — Add tests - Est `4h`');
     expect(out).toMatch(/Blockers: None\nAt-risk: None\nQuestions: None$/);

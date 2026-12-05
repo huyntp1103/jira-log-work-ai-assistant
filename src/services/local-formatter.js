@@ -193,6 +193,18 @@ function mpEstimate(row, hoursPerPoint) {
   return timeLabel(seconds);
 }
 
+/**
+ * Marketplace reports have no PROGRESS CHANGED section: tasks that would land
+ * there (time logged today, earlier logs exist) are reported under DONE YESTERDAY.
+ */
+export function mergeProgressIntoDone(report) {
+  return {
+    ...report,
+    'Done Yesterday': [...(report?.['Done Yesterday'] || []), ...(report?.['Progress Changed'] || [])],
+    'Progress Changed': [],
+  };
+}
+
 function formatMarketplace(report, { displayName, targetDate, hoursPerPoint = 4 }) {
   const header = [
     `DAILY REPORT — ${formatHumanDate(targetDate)}`,
@@ -205,23 +217,13 @@ function formatMarketplace(report, { displayName, targetDate, hoursPerPoint = 4 
 
   const sections = [];
 
-  const done = report?.['Done Yesterday'] || [];
+  const done = mergeProgressIntoDone(report)['Done Yesterday'];
   if (done.length) {
     sections.push(['DONE YESTERDAY', ...mpGroups(
       done,
       (r) => `${linkRef(r)} — ${mpDescription(r)} - ${timeLabel(r.TimeSeconds)} - ${r.Status || 'N/A'}`,
       (r) => `${mpDescription(r)} - ${timeLabel(r.TimeSeconds)}`,
     )].join('\n'));
-  }
-
-  // Progress is tracked per task; only rows whose % actually moved are listed.
-  const moved = (report?.['Progress Changed'] || []).filter((r) => /%/.test(r.Progress || '') && r.Progress !== 'N/A');
-  if (moved.length) {
-    const lines = ['PROGRESS CHANGED'];
-    for (const r of moved) {
-      lines.push(`• ${r.ParentSummary || 'General Tasks'} — ${linkRef(r)}: ${r.Progress.replace(/➔|->/g, '→')}`);
-    }
-    sections.push(lines.join('\n'));
   }
 
   const plan = report?.['Plan for Today'] || [];
